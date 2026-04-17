@@ -45,9 +45,12 @@ System.register(['app/engine/collision-detection'], function(exports_1) {
                     this.keyAction = {
                         space: null,
                         pause: null,
-                        enter: null
+                        enter: null,
+                        dash: null
                     };
                     this.keyState = {};
+                    this.lastDirection = 'right';
+                    this._shiftPressed = false;
                     this._init();
                     var controlsLoop = function () {
                         _this._loop();
@@ -58,25 +61,47 @@ System.register(['app/engine/collision-detection'], function(exports_1) {
                 Controls.prototype._init = function () {
                     var _this = this;
                     window.addEventListener('keydown', function (e) {
-                        _this.keyState[e.keyCode || e.which] = true;
-                    }, true);
-                    window.addEventListener('keyup', function (e) {
-                        _this.keyState[e.keyCode || e.which] = false;
-                    }, true);
-                    $(document).keydown(function (e) {
+                        var keyCode = e.keyCode || e.which;
+                        _this.keyState[keyCode] = true;
+                        
+                        // Shift key (keyCode 16)
+                        if (keyCode === 16 && !_this._shiftPressed) {
+                            _this._shiftPressed = true;
+                            if (_this.keyAction.dash) {
+                                _this.keyAction.dash(_this.lastDirection);
+                            }
+                        }
+                        
                         // Enter key
-                        if (e.keyCode === 13) {
-                            _this.keyAction.enter();
+                        if (keyCode === 13) {
+                            if (_this.keyAction.enter) {
+                                _this.keyAction.enter();
+                            }
                         }
+                        
                         // (p) Pause
-                        if (e.keyCode === 80) {
-                            _this.keyAction.pause();
+                        if (keyCode === 80) {
+                            if (_this.keyAction.pause) {
+                                _this.keyAction.pause();
+                            }
                         }
+                        
                         // Space bar
-                        if (e.keyCode === 32) {
-                            _this.keyAction.space();
+                        if (keyCode === 32) {
+                            if (_this.keyAction.space) {
+                                _this.keyAction.space();
+                            }
                         }
-                    });
+                    }, true);
+
+                    window.addEventListener('keyup', function (e) {
+                        var keyCode = e.keyCode || e.which;
+                        _this.keyState[keyCode] = false;
+                        
+                        if (keyCode === 16) {
+                            _this._shiftPressed = false;
+                        }
+                    }, true);
                 };
                 Controls.prototype.on = function (event, func) {
                     switch (event) {
@@ -113,6 +138,9 @@ System.register(['app/engine/collision-detection'], function(exports_1) {
                         case 'enter':
                             this.keyAction.enter = func;
                             break;
+                        case 'dash':
+                            this.keyAction.dash = func;
+                            break;
                         default:
                             console.log('unknown control event fired');
                     }
@@ -121,18 +149,22 @@ System.register(['app/engine/collision-detection'], function(exports_1) {
                     // (Up Arrow)
                     if (this.keyState[38] || this.keyState[87]) {
                         this.eventActions.up();
+                        this.lastDirection = 'up';
                     }
                     // (Left Arrow)
                     if (this.keyState[37] || this.keyState[65]) {
                         this.eventActions.left();
+                        this.lastDirection = 'left';
                     }
                     // (Right Arrow)
                     if (this.keyState[39] || this.keyState[68]) {
                         this.eventActions.right();
+                        this.lastDirection = 'right';
                     }
                     // (Down Arrow)
                     if (this.keyState[40] || this.keyState[83]) {
                         this.eventActions.down();
+                        this.lastDirection = 'down';
                     }
                 };
                 return Controls;

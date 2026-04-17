@@ -43,6 +43,7 @@ class Controls {
     eventActions: any;
     keyAction: any;
     keyState: any;
+    lastDirection: string;
     
     constructor() {
         this.eventActions = {
@@ -55,10 +56,12 @@ class Controls {
         this.keyAction = {
             space: null,
             pause: null,
-            enter: null
+            enter: null,
+            dash: null
         };
         
         this.keyState = {};
+        this.lastDirection = 'right';
         
         this._init();
         
@@ -93,6 +96,13 @@ class Controls {
             // Space bar
             if (e.keyCode === 32) {
                 this.keyAction.space();
+            }
+            
+            // Shift key (Left Shift: 16, Right Shift: 16 - same keyCode)
+            if (e.keyCode === 16) {
+                if (this.keyAction.dash) {
+                    this.keyAction.dash(this.lastDirection);
+                }
             }
         });
     }
@@ -133,6 +143,9 @@ class Controls {
             case 'enter':
                 this.keyAction.enter = func;
                 break;
+            case 'dash':
+                this.keyAction.dash = func;
+                break;
             default:
                 console.log('unknown control event fired');
         }
@@ -142,21 +155,25 @@ class Controls {
         // (Up Arrow)
         if (this.keyState[38] || this.keyState[87]) {
             this.eventActions.up();
+            this.lastDirection = 'up';
         }
 
         // (Left Arrow)
         if (this.keyState[37] || this.keyState[65]) {
             this.eventActions.left();
+            this.lastDirection = 'left';
         }
 
         // (Right Arrow)
         if (this.keyState[39] || this.keyState[68]) {
             this.eventActions.right();
+            this.lastDirection = 'right';
         }
 
         // (Down Arrow)
         if (this.keyState[40] || this.keyState[83]) {
             this.eventActions.down();
+            this.lastDirection = 'down';
         }
     }
 }

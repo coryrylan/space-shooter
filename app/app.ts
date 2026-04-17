@@ -49,6 +49,7 @@ declare let $; // jQuery global, need d.ts file
         canvasContext.clearRect(0, 0, viewPort.width, viewPort.height);
         drawScore();
         drawLives();
+        drawDashCooldown();
 
         if (gameState === GAME_STATE.START) {
             drawStartScreen();
@@ -65,6 +66,10 @@ declare let $; // jQuery global, need d.ts file
     }
     
     function checkShipAndAsteroidCollision() {
+        if (playerShip.isInvincible) {
+            return;
+        }
+        
         asteroids.list.forEach((asteroid, index) => {
             if (CollisionDetection.check(playerShip, asteroid)) {
                 asteroids.list.splice(index, 1);
@@ -126,6 +131,12 @@ declare let $; // jQuery global, need d.ts file
             startNewGame();
         }
     });
+
+    controls.onKey('dash', (direction) => {
+        if (gameState === GAME_STATE.PLAY) {
+            playerShip.dash(direction);
+        }
+    });
     //endregion
 
     //region Helper Functions
@@ -181,6 +192,21 @@ declare let $; // jQuery global, need d.ts file
 
     function drawLives() {
         $('.js-lives').html('Lives:' + gameLives);
+    }
+
+    function drawDashCooldown() {
+        let cooldownPercent = 0;
+        let cooldownSeconds = 0;
+        
+        if (playerShip.dashCooldown > 0) {
+            cooldownPercent = (playerShip.dashCooldown / playerShip.dashCooldownMax) * 100;
+            cooldownSeconds = Math.ceil(playerShip.dashCooldown / 1000);
+            $('.js-dash-cooldown').html('闪避: ' + cooldownSeconds + 's');
+            $('.js-dash-cooldown').addClass('cooldown');
+        } else {
+            $('.js-dash-cooldown').html('闪避: 就绪');
+            $('.js-dash-cooldown').removeClass('cooldown');
+        }
     }
     //endregion
 }());

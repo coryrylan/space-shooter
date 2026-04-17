@@ -42,6 +42,19 @@ canvas {
     right: 0;
 }
 
+.dash-cooldown {
+    position: absolute;
+    margin: 10px;
+    top: 30px;
+    right: 0;
+    font-size: 1.2em;
+    transition: color 0.3s;
+}
+
+.dash-cooldown.cooldown {
+    color: #666;
+}
+
 .start-screen, .game-over-screen, .pause-screen {
     color: #FFF;
     font-size: 1.2em;

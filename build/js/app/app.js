@@ -55,6 +55,7 @@ System.register(['app/engine/engine', 'app/asteroid-collection', 'app/laser-coll
                     canvasContext.clearRect(0, 0, viewPort.width, viewPort.height);
                     drawScore();
                     drawLives();
+                    drawDashCooldown();
                     if (gameState === GAME_STATE.START) {
                         drawStartScreen();
                     }
@@ -73,6 +74,10 @@ System.register(['app/engine/engine', 'app/asteroid-collection', 'app/laser-coll
                     }
                 }
                 function checkShipAndAsteroidCollision() {
+                    if (playerShip.isInvincible) {
+                        return;
+                    }
+                    
                     asteroids.list.forEach(function (asteroid, index) {
                         if (engine_1.CollisionDetection.check(playerShip, asteroid)) {
                             asteroids.list.splice(index, 1);
@@ -128,6 +133,11 @@ System.register(['app/engine/engine', 'app/asteroid-collection', 'app/laser-coll
                         startNewGame();
                     }
                 });
+                controls.onKey('dash', function (direction) {
+                    if (gameState === GAME_STATE.PLAY) {
+                        playerShip.dash(direction);
+                    }
+                });
                 //endregion
                 //region Helper Functions
                 function drawStartScreen() {
@@ -174,6 +184,21 @@ System.register(['app/engine/engine', 'app/asteroid-collection', 'app/laser-coll
                 }
                 function drawLives() {
                     $('.js-lives').html('Lives:' + gameLives);
+                }
+                function drawDashCooldown() {
+                    var cooldownPercent = 0;
+                    var cooldownSeconds = 0;
+                    
+                    if (playerShip.dashCooldown > 0) {
+                        cooldownPercent = (playerShip.dashCooldown / playerShip.dashCooldownMax) * 100;
+                        cooldownSeconds = Math.ceil(playerShip.dashCooldown / 1000);
+                        $('.js-dash-cooldown').html('闪避: ' + cooldownSeconds + 's');
+                        $('.js-dash-cooldown').addClass('cooldown');
+                    }
+                    else {
+                        $('.js-dash-cooldown').html('闪避: 就绪');
+                        $('.js-dash-cooldown').removeClass('cooldown');
+                    }
                 }
                 //endregion
             }());
